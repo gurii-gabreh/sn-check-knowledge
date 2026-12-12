@@ -94,6 +94,26 @@
       "date": "2026-12-13",
       "infoAsOf": "2017-07",
       "officialCheck": "未(最新の公式ドキュメントとの照合は未実施)"
+    },
+    {
+      "id": "KN-006",
+      "title": "インスタンスのアップグレード時にMID Serverが自動アップグレードされないときの原因と対処(3事例)",
+      "category": "MID Server",
+      "body": "■症状\nインスタンスのアップグレード時に、MID Serverが一緒に自動アップグレードされない。\n\n■事例1: サービスのログオンアカウントの権限不足(2020年5月のメモ)\n・原因: SCCM連携のため、MID Serverサービスの[ログオン]タブ(コントロールパネル > 管理ツール > サービス)でアカウントを指定していたが、そのアカウントがMID ServerホストのAdministratorsグループに所属していなかった。\n・対処: 指定したアカウントをAdministratorsグループに入れる。\n  1. 管理ツールから「コンピュータの管理」を開く\n  2. 「ローカルユーザーとグループ」→「グループ」\n  3. Administratorsを右クリック →「グループに追加」\n  4. Administratorsのプロパティで「追加」→「選択するオブジェクト名を入力してください」に指定しているアカウントを入力 → OK\n\n■事例2: システムプロパティの設定+サービス再起動(Madrid → Orlandoのアップグレード)\n・HIサポートの回答による対処:\n  1. インスタンスでシステムプロパティを作成する(sys_properties.list で New、または System Properties > All Properties > New)\n     Name: mid.download.through.instance / Type: string / Value: true\n  2. WindowsホストでMID Serverを起動し、1時間ほど待ってアップグレードされるか確認する\n・この事例では、DEV・TESTは自動でアップグレードされ、本番だけ失敗した。上記プロパティでは解決せず、HIの案内でMID Serverサービスを再起動したところ、自動でアップグレードされた。\n\n■事例3: ダウンロード用パッケージの削除(Utah Patch 10 → Washington DC Patch 1 Hot Fix 1)\n・原因: MID Serverのダウンロードリンク先のパッケージが、ServiceNow側のサーバーで削除済みだった(ServiceNow側の不具合)。\n・サポート回答: 現在のバージョンでは必要なパッケージをダウンロードできない。より新しいバージョン(Washington DC Patch 1 Hot Fix 2a)へインスタンスを上げれば、MID Serverが新しいパッケージを取得して自動でアップグレードされる。\n・対策の選択肢: パッチ適用 か 手動アップグレード(再インストール)。この事例では、テストなしでパッチを当てるより安全との判断で手動アップグレードを選んだ。\n・再発防止: バージョンアップ時のテストに「MID Serverがアップグレードされるか」の確認を追加した。ただし、確認後〜リリースの間にリンクが削除された場合は防げない。\n\n■確認の順番(3事例からのまとめ)\n1. サービスのログオンアカウントがホストのAdministratorsグループに入っているか\n2. システムプロパティ mid.download.through.instance = true を設定し、1時間待つ\n3. MID Serverサービスを再起動する\n4. それでも直らなければサポートへ。パッケージ側の問題なら、パッチ適用か手動アップグレード(再インストール)",
+      "tags": [
+        "MID Server",
+        "アップグレード",
+        "自動アップグレード",
+        "mid.download.through.instance",
+        "Administrators",
+        "SCCM",
+        "サービス再起動",
+        "手動アップグレード"
+      ],
+      "sourceCase": "なし(過去の作業メモ「MIDサーバが自動アップグレードされない」3事例から一般化。お客様名は除外)",
+      "date": "2026-12-13",
+      "infoAsOf": "2020-05〜(事例3はメモに日付の記載なし。Utah→Washington DCの頃)",
+      "officialCheck": "未(最新の公式ドキュメントとの照合は未実施)"
     }
   ]
 }
