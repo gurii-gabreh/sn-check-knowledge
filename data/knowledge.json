@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "description": "SN Check & Knowledgeのナレッジ(一般化した知識だけを入れる。お客様名・案件固有の要件/設計/コード・社内環境の情報は入れない。要件定義REQ-SNK-001の11番)。項目: id/title/category/body/tags/sourceCase(どの案件で得たか)/date(登録日)/infoAsOf(情報の時点)/officialCheck(最新の公式ドキュメントとの照合状況)。",
+  "updatedAt": "2026-12-13",
+  "items": [
+    {
+      "id": "KN-001",
+      "title": "MID Server導入の準備(必要スペック・プラグイン有効化・専用ユーザー作成・ファイル取得)",
+      "category": "MID Server",
+      "body": "■必要スペック(2017年時点のメモ)\n・アプリケーションごとにRAM 4GB\n・2GHz以上のCPU(マルチコアが望ましい)\n・MID Serverごとに空きディスク500MB\n・監視サーバなど、ほかのサービスと同じサーバで動かせる(サーバの使い方・リソースの空き次第)\n\n■プラグインの有効化\n1. アプリケーションメニューで System Definition > Plugins を開く\n2. Nameで「mid」と検索し、「MID Server」の詳細画面を開く\n3. Related Links の Activate/Upgrade から Activate する\n4. アプリケーションメニューに MID Server が追加されたことを確認する\n\n■専用ユーザーの作成(mid_serverロール)\n1. アプリケーションメニューで User Administration > Users を開く\n2. New をクリックする\n3. 最低限、次を入力して Save する\n   ・User ID → config.xml の mid.instance.username と同じ値にする\n   ・Password → config.xml の mid.instance.password と同じ値にする\n   ・ユーザーの切り替え(Impersonate User)で使う場合は First Name / Last Name も必要\n4. 関連リストの Role で Edit をクリックする\n5. mid_server を付けて Save する\n\n■ファイルの取得\n1. アプリケーションメニューで MID Server > Downloads を開く\n2. 環境に合ったファイルをダウンロードする",
+      "tags": [
+        "MID Server",
+        "インストール",
+        "プラグイン",
+        "mid_serverロール",
+        "config.xml"
+      ],
+      "sourceCase": "なし(2017年の作業メモ「MID Server 導入」から一般化)",
+      "date": "2026-12-13",
+      "infoAsOf": "2017-04",
+      "officialCheck": "未(最新の公式ドキュメントとの照合は未実施)"
+    },
+    {
+      "id": "KN-002",
+      "title": "MID Serverのインストール手順(Windows・config.xml・サービス設定・接続確認)",
+      "category": "MID Server",
+      "body": "1. Cドライブ直下にMID Server用のフォルダを作る(例: C:/ServiceNow/、C:/MIDServer/)\n2. ダウンロードしたファイルを解凍し、agentフォルダを1のフォルダへ移動する\n   ベストプラクティス: サービスを開始する前にagentフォルダの名前を変える(複数台作る可能性を考えた名前にする)\n3. config.xml を編集して上書き保存する\n   ・<parameter name=\"url\" value=\"https://YOUR_INSTANCE.service-now.com\"/> の value を対象インスタンスのURLにする\n   ・mid.instance.username / mid.instance.password を、作成した専用ユーザーの User ID / Password にする\n   ・<parameter name=\"name\" value=\"YOUR_MIDSERVER_NAME_GOES_HERE\"/> の value でMID Server名を決める(インスタンス側に表示されるサーバー名になる)\n   ・プロキシを使う場合: 初期状態ではコメントアウトされているので解除し、host・portと、必要ならプロキシ認証用のID・パスワードを入れる\n4. サーバの開始: コマンドプロンプトを管理者として実行し、agentフォルダへ移動して start.bat を実行する(正常時の表示はメモの画像が読めず未記録)\n5. (任意)MID Serverサービスの資格情報の設定\n   ・Windowsのサービスを開き、4で開始したサービスのプロパティを開く\n   ・サービス名と表示名が agent/conf/wrapper-override.conf の wrapper.name と wrapper.displayname の値と一致しているか確認する(この値を変えるとサービス名・表示名を変えられる)\n   ・[ログオン]タブ: ローカルシステムアカウント(MID Serverのagentフォルダのファイルを変更できる権限を持つ)か、「アカウント」でローカル/ドメインの管理者アカウントを指定する(その場合はエクスプローラーでagentフォルダへの書き込み権限を付ける)\n   ・[全般]タブ: [スタートアップの種類]を自動にする → OK\n   ・サービスを再起動する: コマンドプロンプトでagentフォルダへ移動し、stop.bat → start.bat を実行する\n6. 接続の確認: インスタンスのアプリケーションメニューで MID Server > Servers を開き、config.xmlで付けたサーバー名が表示されればOK",
+      "tags": [
+        "MID Server",
+        "インストール",
+        "Windows",
+        "config.xml",
+        "wrapper-override.conf",
+        "start.bat",
+        "プロキシ"
+      ],
+      "sourceCase": "なし(2017年の作業メモ「MID Server 導入」から一般化)",
+      "date": "2026-12-13",
+      "infoAsOf": "2017-04",
+      "officialCheck": "未(最新の公式ドキュメントとの照合は未実施)"
+    },
+    {
+      "id": "KN-003",
+      "title": "MID Serverのアンインストール手順(Windows)",
+      "category": "MID Server",
+      "body": "1. コマンドプロンプトを管理者として実行し、agentフォルダ(stop.batがあるフォルダ)へ移動する\n2. stop.bat を実行してMID Serverサービスを止める(またはWindowsのサービス画面から止める)\n3. エクスプローラーで、アンインストールしたいMID Serverの agent/bin フォルダへ移動する\n4. UninstallMID-NT.bat を実行する(バージョンによっては uninstall.bat)\n5. Windowsのサービス画面から、対象のMID Serverサービスが消えたことを確認する\n6. Windowsのサービスに「ServiceNow WMI Collector」が開始されていたら、管理者のコマンドプロンプトでagentフォルダへ移動し、bin/sw_wmi/tools 内の uninstall_wmi.bat を実行する",
+      "tags": [
+        "MID Server",
+        "アンインストール",
+        "Windows",
+        "stop.bat",
+        "WMI Collector"
+      ],
+      "sourceCase": "なし(2017年の作業メモ「MID Server 導入」から一般化)",
+      "date": "2026-12-13",
+      "infoAsOf": "2017-04",
+      "officialCheck": "未(最新の公式ドキュメントとの照合は未実施)"
+    }
+  ]
+}
