@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "description": "SN Check & Knowledgeのナレッジ(一般化した知識だけを入れる。お客様名・案件固有の要件/設計/コード・社内環境の情報は入れない。要件定義REQ-SNK-001の11番)。項目: id/title/category/body/tags/sourceCase(どの案件で得たか)/date(登録日)/infoAsOf(情報の時点)/officialCheck(最新の公式ドキュメントとの照合状況)。",
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-15",
   "items": [
     {
       "id": "KN-001",
@@ -151,6 +151,28 @@
       "date": "2026-12-13",
       "infoAsOf": "日付の記載なし(講義当時)",
       "officialCheck": "未(現在のServiceNowでの変更管理とリリース管理の連携状況は未確認)"
+    },
+    {
+      "id": "KN-009",
+      "title": "Employee Centerのクイックリンク(sn_ex_sp_quick_link)でポータルにリンクを追加する方法(External LinkのURL設定・翻訳の登録)",
+      "category": "Service Portal / Employee Center",
+      "body": "凡例: ✅=ユーザーが実際に確認した事実 / 🔍=ServiceNowコミュニティ検索結果の要約(公式ドキュメントではない、古い投稿を含む) / ❓=Claudeの知識(未確認)\n\n■概要\n・✅ クイックリンク(Quick Link)を使うと、ポータルにリンクを追加できる。\n・✅ クイックリンクのテーブル: sn_ex_sp_quick_link\n・🔍 クイックリンクはポータルの「Quick links」の枠に表示される。外部リンクはトピックへカードとして直接は追加できず、クイックリンク経由になるという報告がある。\n\n■設定手順(外部URLへのリンク)\n1. ✅ External Link(外部リンク)のテーブルにレコードを作り、URLを設定する(先に作る)\n2. ✅ クイックリンクのテーブル(sn_ex_sp_quick_link)にレコードを追加する\n   ・🔍 Content typeを「External link」にして、1で作ったExternal Linkのレコードを選ぶ → Activeにして保存\n   ・🔍 フォームでトピックとの関連付けを求められることがある\n3. 🔍 ページに表示する: クイックリンクを表示するウィジェットの上でCtrl+右クリック →「Instance Options」→「Quick links」欄に追加する。メニューがグレーで押せない場合は、ウィジェットインスタンスのレコードの「Additional options, JSON format」欄で設定する\n4. 🔍 見せる相手を絞る: クイックリンクのフォームの関連リスト「Available for」で設定する(先にUser Criteriaを作る)\n\n■翻訳(多言語で表示する場合)\n・✅ 次の2つの登録が必要\n  - テーブル: sn_ex_sp_quick_link / Field: override_title / Type: translated_text\n  - テーブル: sn_ex_sp_quick_link / Field: override_short_desc / Type: translated_text\n・❓ translated_text型の項目の翻訳は、Translated Text(sys_translated_text)テーブルに言語ごとの値を登録する形と理解しているが未確認。\n\n■未確認の点\n・External Linkのテーブル名\n・現在のリリースでの画面名・手順(公式ドキュメントとの照合は未実施)\n\n■参考(コミュニティ)\n・https://www.servicenow.com/community/employee-center-forum/i-want-to-add-external-link-access-to-other-pages-under-quot/m-p/2547264\n・https://www.servicenow.com/community/virtual-agent-forum/configuring-quick-link/m-p/3020007\n・https://www.servicenow.com/community/sn-employeeworks-forum/quick-links-in-employee-center/td-p/3280079\n・https://www.servicenow.com/community/employee-center-forum/when-to-use-a-quick-link-or-an-external-link/m-p/240059\n・https://www.servicenow.com/community/employee-center-forum/how-do-i-add-a-quick-link-to-the-main-landing-page-in-ec-pro/m-p/239229",
+      "tags": [
+        "クイックリンク",
+        "Quick Link",
+        "sn_ex_sp_quick_link",
+        "External Link",
+        "Employee Center",
+        "翻訳",
+        "translated_text",
+        "override_title",
+        "override_short_desc",
+        "ポータル"
+      ],
+      "sourceCase": "なし(ユーザーの確認事項+コミュニティ検索の要約。関連: PTD-173)",
+      "date": "2026-12-15",
+      "infoAsOf": "2026-12",
+      "officialCheck": "未(✅以外は公式ドキュメントとの照合が必要)"
     }
   ]
 }
