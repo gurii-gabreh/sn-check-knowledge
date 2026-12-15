@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "description": "SN Check & Knowledgeのナレッジ(一般化した知識だけを入れる。お客様名・案件固有の要件/設計/コード・社内環境の情報は入れない。要件定義REQ-SNK-001の11番)。項目: id/title/category/body/tags/sourceCase(どの案件で得たか)/date(登録日)/infoAsOf(情報の時点)/officialCheck(最新の公式ドキュメントとの照合状況)。",
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "items": [
     {
       "id": "KN-001",
@@ -173,6 +173,33 @@
       "date": "2026-12-15",
       "infoAsOf": "2026-12",
       "officialCheck": "未(✅以外は公式ドキュメントとの照合が必要)"
+    },
+    {
+      "id": "KN-010",
+      "title": "Service Portalのウィジェットとウィジェットインスタンス(sp_instance)の違い/オプションの見方/リンクと表示文字の探し方",
+      "category": "Service Portal / Employee Center",
+      "body": "凡例: ✅=ユーザーが確認・同意した理解 / ❓=Claudeの知識(公式ドキュメント未確認)。全体として公式との照合は未実施。\n\n■1. ウィジェットとウィジェットインスタンスの違い(✅ユーザーと確認した理解)\n・ウィジェット(sp_widget)=基本となる一式(設計図)。HTML・スクリプト・どんな設定項目を持つか(Option schema)を定義する。\n・ウィジェットインスタンス(sp_instance)=そのウィジェットを、どのページのどこに・どんな設定値で置いたかの記録(実際にページへ置いたもの)。\n・インスタンスで変えられるのは、Option schemaで決められた項目と共通項目(タイトル・CSSクラス等)の「値」だけ。中身(HTML・スクリプト)は変えられない。コードを変えないので「カスタマイズ」より「設定(コンフィグ)」と呼ぶほうが正確。\n・1つのウィジェットに対しインスタンスはいくつでも作れる。ウィジェット側を直すと、それを使う全インスタンス(全ページ)に影響する。インスタンスの設定を変えた場合はその1か所だけ。\n・実務の判断順: まずインスタンスの設定(オプション)で済むか確かめ、済まない場合だけウィジェットを直す(標準ウィジェットは読み取り専用のため、複製してから直す)。\n\n■2. ページの組み立て(❓)\nページ(sp_page) > コンテナ(sp_container) > 行(sp_row) > 列(sp_column) > ウィジェットインスタンス(sp_instance) → ウィジェット(sp_widget)を参照\n・ページの追加: /sp_config の Designer、または Service Portal > Pages で New(ID・タイトル)。開き方は /sp?id=ページID。\n\n■3. 画面のどの部分がどのウィジェットかを調べる(❓)\n・管理者権限で、ポータル画面の該当部分を Ctrl+右クリック(Macは⌘+右クリック)→ ウィジェット名、「Instance Options」「Widget in Editor」等が出る。\n・ページ全体の構成は /sp_config → Designer で、置かれているウィジェットが見える。\n\n■4. 配置ごとの設定(オプション)の見方(❓)\n・画面から: Ctrl+右クリック →「Instance Options」→ その配置のオプションの欄と値が出る。変えて保存するとその配置だけに反映(複製不要)。\n・Page Designerから: /sp_config → Designer → ページを選ぶ → ウィジェットを選んで鉛筆(編集)。\n・レコードで: Ctrl+右クリック →「Instance in Page Editor」等、または Service Portal > Widget Instances(sp_instance)で開く。Title・CSS class等の欄と「Additional options, JSON format」欄(Option schemaの項目の値が {\"項目名\":\"値\"} で入る)。ウィジェットによってはリンク用の別テーブルに保存される場合もある。\n・どんな項目があるか: Widget Editor → メニュー(≡)→「Edit option schema」。テンプレートの {{c.options.xxx}} の xxx が name に対応。\n・注意: Option schemaに項目が無いウィジェットではオプション画面が空、またはメニュー自体が出ない。値の変更はすぐ画面に反映されるので、まず開発環境で試す。\n\n■5. ウィジェットの中身を直す場所(❓)\n・Widget Editor(/sp_config → Widget Editor)、またはウィジェットのレコード(Service Portal > Widgets、sp_widget)。\n・主な項目: Body HTML template(表示部分。リンクは <a href=\"?id=ページID\"> を足す)/CSS - SCSS/Client controller/Server script/Option schema。\n・標準(ベースシステム)のウィジェットは読み取り専用。Cloneで複製して直し、Page Designerでページ上の元のウィジェットと差し替える。ng-templateを使うウィジェットはテンプレートも複製して参照名を直す。複製はカスタム扱いになり、元のアップデートは受けられない。\n\n■6. Body HTML templateで、リンクが何行目にあるかを特定する(❓)\n1. 画面のリンクを右クリック →「検証」で、表示文字・href・classなどの目印を拾う\n2. Widget EditorのBody HTML template欄で Ctrl+F(エディタ内で効かなければブラウザのCtrl+F)→ 行番号で特定\n3. 見つからないときは書き方が変わっている: ng-href / href、{{ / ${(翻訳)、ng-repeat(繰り返し)で検索して当たりをつける\n4. ng-include や <sp-widget> がある場合は、別のテンプレートや子ウィジェットの中にある\n\n■7. 表示文字はどこにあるか(✅「必ずBody HTML templateにあるわけではない」ことを確認)\n・${英語} → テンプレートに英語で書かれ、UI Messages(sys_ui_message)で翻訳されて表示(❓)\n・{{c.options.xxx}} → インスタンスのオプション\n・{{c.data.xxx}} → Server scriptで用意\n・{{item.name}}等(ng-repeat内)→ 元のテーブルのレコード(カテゴリ名・メニュー項目名など)\n・ng-include → 関連リスト「Angular ng-templates」のテンプレート\n・<sp-widget> → 埋め込まれた子ウィジェット\n・画面の日本語で見つからない場合(✅英語で探せばよいと確認): 自分で英訳せず、先に元の英語を確かめる。①ユーザーの言語設定を一時的にEnglishにして画面の英語を見る ②System Localization > Messages(sys_ui_message)でMessageに日本語を入れ、Keyの英語を見る → その英語をテンプレート内で検索する。\n\n■関連\n・KN-009(クイックリンク: インスタンスオプションの「Quick links」欄=sp_instanceへの設定)\n・PTD-173(PDIでページ作成・自作ウィジェットでリンク追加の検証中。結果が出たらこのナレッジを照合・更新する)",
+      "tags": [
+        "Service Portal",
+        "ウィジェット",
+        "sp_widget",
+        "sp_instance",
+        "ウィジェットインスタンス",
+        "Instance Options",
+        "Option schema",
+        "Widget Editor",
+        "Body HTML template",
+        "Page Designer",
+        "sp_page",
+        "UI Messages",
+        "sys_ui_message",
+        "翻訳",
+        "リンク"
+      ],
+      "sourceCase": "なし(2026-12-14〜16、構想ルームでのユーザーとの質疑から。関連: PTD-173・KN-009)",
+      "date": "2026-12-16",
+      "infoAsOf": "2026-12",
+      "officialCheck": "未(✅はユーザーと確認した理解、❓は公式ドキュメントとの照合が必要。PTD-173のPDI検証で確かめる)"
     }
   ]
 }
