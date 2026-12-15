@@ -13,7 +13,13 @@
       "key": "design",
       "title": "設計",
       "prefix": "DES",
-      "items": []
+      "items": [
+        {
+          "id": "DES-001",
+          "text": "環境ごとに設定値が変わる部分など、値が変わる部分を洗い出し、システムプロパティ(sys_properties)から呼び出す仕様にすると決めたか",
+          "added": "2026-12-16"
+        }
+      ]
     },
     {
       "key": "implementation",
@@ -23,6 +29,11 @@
         {
           "id": "IMP-001",
           "text": "ポータル内をアクセス先とするURLは、環境が変わっても自動でドメインが変わるように、/sp?より前の部分(https://〜.service-now.com)を削除しているか(例: ✕ https://dev12345.service-now.com/sp?id=sc_home → ○ /sp?id=sc_home)",
+          "added": "2026-12-16"
+        },
+        {
+          "id": "IMP-002",
+          "text": "環境ごとに変わる値など、値が変わる部分をコードや設定に直接書かず、システムプロパティ(sys_properties)から呼び出しているか",
           "added": "2026-12-16"
         }
       ]
