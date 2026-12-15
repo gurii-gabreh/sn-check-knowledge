@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "description": "SN Check & Knowledgeのチェック項目の雛形。新しい案件を作るときに、画面がこの中身を案件へ丸ごとコピーする(基本設計8番)。雛形の修正はClaudeに頼んで行う(基本設計2番)。一般化した項目だけを入れる(要件定義11番)。",
+  "updatedAt": "2026-12-16",
+  "sections": [
+    {
+      "key": "requirements",
+      "title": "要件定義",
+      "prefix": "REQ",
+      "items": []
+    },
+    {
+      "key": "design",
+      "title": "設計",
+      "prefix": "DES",
+      "items": []
+    },
+    {
+      "key": "implementation",
+      "title": "実装",
+      "prefix": "IMP",
+      "items": [
+        {
+          "id": "IMP-001",
+          "text": "ポータル内をアクセス先とするURLは、環境が変わっても自動でドメインが変わるように、/sp?より前の部分(https://〜.service-now.com)を削除しているか(例: ✕ https://dev12345.service-now.com/sp?id=sc_home → ○ /sp?id=sc_home)",
+          "added": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "key": "test",
+      "title": "テスト",
+      "prefix": "TST",
+      "items": []
+    },
+    {
+      "key": "release",
+      "title": "リリース",
+      "prefix": "REL",
+      "items": []
+    }
+  ]
+}
