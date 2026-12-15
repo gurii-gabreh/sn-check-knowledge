@@ -219,6 +219,26 @@
       "date": "2026-12-16",
       "infoAsOf": "2026-12",
       "officialCheck": "未(✅以外は公式ドキュメントとの照合が必要)"
+    },
+    {
+      "id": "KN-012",
+      "title": "カタログアイテムのAvailable For/Not Available For(ユーザー条件で利用者を絞る仕組みと優先順位)",
+      "category": "サービスカタログ",
+      "body": "【OOTB判定】OOTB(サービスカタログの標準機能)\n凡例: 📘=公式ドキュメント(検索結果の要約で確認。構想ルームから公式ページは直接開けない) / 🔍=コミュニティ投稿の要約 / ❓=Claudeの知識(未確認)\n\n■何か\n・カタログアイテムやカテゴリのフォームにある関連リストで、ユーザー条件(User Criteria)を使って「誰が見られる・頼めるか」を決める仕組み。\n  - Available For(利用可能): ここに入れたユーザー条件に当てはまる人が使える\n  - Not Available For(利用不可): ここに入れたユーザー条件に当てはまる人は使えない\n・先にユーザー条件(User Criteria)のレコードを作り、それを各リストに追加する。\n\n■ルール\n・📘 Not Available ForはAvailable Forより優先される。両方に当てはまるユーザーは使えない。\n・📘 この制限が効くのは、サービスカタログの中のそのアイテムだけ。テーブルを直接開いてたどり着いた場合には効かない。\n・📘 カテゴリに付けたユーザー条件は、そのカテゴリの中のカタログアイテムには自動では引き継がれない(アイテムごとに設定が必要)。\n・❓ Available Forに何も入っていない場合は、Not Available Forに当てはまらない全員が使える、と理解しているが未確認。\n\n■確認・トラブルシュート\n・🔍 User Criteria Diagnostics(ユーザー条件の診断)で、あるユーザーが見られるかを確かめられる。\n・🔍 診断では見られないはずなのに、Employee Centerで代理ログイン(Impersonate)すると見えてしまう、という報告がある。プラットフォームの問題の可能性があり、サポートへの問い合わせが勧められている。特殊な経路(Employee Center・Service Portal)での挙動は、実際に確かめること。\n\n■関連\n・KN-009(クイックリンクの「Available for」も同じくユーザー条件で見せる相手を絞る)\n\n■参考\n・公式: https://www.servicenow.com/docs/r/zurich/servicenow-platform/service-catalog/t_AppUserCritItemsCat.html\n・コミュニティ: https://www.servicenow.com/community/itsm-forum/ambiguity-between-available-for-and-not-available-for-criteria/m-p/579877\n・コミュニティ: https://www.servicenow.com/community/sn-employeeworks-forum/why-does-user-criteria-not-restrict-access-to-catalog-items/td-p/2954614",
+      "tags": [
+        "サービスカタログ",
+        "カタログアイテム",
+        "Available For",
+        "Not Available For",
+        "User Criteria",
+        "ユーザー条件",
+        "sc_cat_item",
+        "アクセス制御"
+      ],
+      "sourceCase": "なし(ユーザー依頼による調査。公式ドキュメント・コミュニティ検索の要約から)",
+      "date": "2026-12-16",
+      "infoAsOf": "2026-12(公式はZurich版のページ)",
+      "officialCheck": "一部(公式ドキュメントは検索結果の要約で確認。ページ本文の直接確認は未)"
     }
   ]
 }
