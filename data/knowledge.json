@@ -285,6 +285,29 @@
       "date": "2026-12-18",
       "infoAsOf": "2026-12",
       "officialCheck": "一部(📘は公式ドキュメントを検索結果の要約で確認。Accept/Skip remote updateと❓は未確認。✅はユーザーの実務での確認)"
+    },
+    {
+      "id": "KN-015",
+      "title": "【参考コード】複数行変数セットで選んだ資産の一覧をCSVにしてRITMに添付するビジネスルール(GlideSysAttachment.write)",
+      "category": "スクリプト",
+      "body": "【OOTB判定】OOTBではない(標準のAPI=GlideRecord・GlideSysAttachmentを使った自作のビジネスルール)\n凡例: ✅=写真のコードから読み取った事実 / ❓=Claudeの解析・知識(公式ドキュメント未確認)\n\n■何をするコードか(✅)\n・要求アイテム(sc_req_item=RITM)のビジネスルール。\n・複数行変数セット(MRVS)の変数 test2024_10_1 の値(JSON文字列)を読み、各行の参照変数 test_s_2024_10_1(資産のsys_id)を集める。\n・資産テーブル(alm_asset)を sys_id IN(集めたsys_id) で検索し、表示名(display_name)と資産タグ(asset_tag)を取り出す。\n・1行目はヘッダー(各フィールドのラベル)、2行目以降は値として、CSV文字列を組み立てる。\n・GlideSysAttachment.write で、そのRITMに「data1.csv」(text/csv)として添付する。\n・用途の例: カタログで選んだ複数の資産の一覧を、申請にCSVで添付する。\n\n■処理の流れ\n1. MRVSの値をJSON.parseで配列にする\n2. 各行の資産sys_idをカンマ区切りの文字列にする\n3. alm_assetを検索し、1件目でラベル(ヘッダー)と1行目の値、2件目以降は改行で値を足していく\n4. ヘッダー+値をつないでCSVにし、RITMに添付する\n\n■気を付ける点・改善の余地(❓)\n・未使用の変数がある(valuesArray・csvHeader・vsDataArr)。\n・vsDataは配列なので、Object.keys(vsData).length は vsData.length で足りる。\n・資産が1件も見つからないと、ヘッダーも空のCSV(改行だけ)が添付される。0件のときは添付しない等の分岐があると安全。\n・検索結果の並び順は、変数セットの行の順と一致する保証がない(orderByはコメントアウトされている)。順番が大事なら並び順を決める。\n・値にカンマ・改行・ダブルクォートが入るとCSVが崩れる。値を \"\" で囲み、中の \" を \"\" にするなどのエスケープが必要。\n・current自体が要求アイテムなら、ritmRecで取り直さず current をそのまま write に渡せる可能性がある。\n・添付はレコードが保存された後で行うのが安全なため、ビジネスルールは after(または async)で動かす想定。\n・日本語を含むCSVをExcelで開くと文字化けする場合がある(BOM付きUTF-8にする等の対応が必要なことがある)。\n・ビジネスルールが動くたびに同じ名前のCSVが増えていくので、実行条件(挿入時のみ等)を絞る。\n・写真の文字は「_」が読み取りにくく、変数名・テーブル名・フィールド名の「_」は推定で補っている(current.sys_id、alm_asset、display_name、asset_tag、sc_req_item、test_s_2024_10_1)。\n\n■参考コード(写真から書き起こし。名前の _ は推定、コメント「未使用」「MRVS…」はClaudeが追記)\n```javascript\n(function executeRule(current, previous /*null when async*/) {\n\n    var ritmSysId = current.sys_id;\n    var valuesArray = [];   // 未使用\n    var csvHeader = [];     // 未使用\n    var vsDataArr = [];     // 未使用\n    var vsSysIdarr = [];\n    var vsSysId = \"\";\n    var vsData = JSON.parse(current.variables.test2024_10_1);   // 複数行変数セット(MRVS)の値(JSON文字列)\n\n    for (var vsCount = 0; vsCount < Object.keys(vsData).length; vsCount++) {\n        vsSysIdarr.push(vsData[vsCount].test_s_2024_10_1);      // 各行の参照変数(資産のsys_id)\n    }\n    vsSysId = vsSysIdarr.join(',');\n\n    var grCount = 0;\n    var variableLabel = \"\";\n    var variableValue = \"\";\n    var gr = new GlideRecord('alm_asset');\n    gr.addQuery('sys_id', 'IN', vsSysId);\n    //gr.orderBy('asset_tag');\n    gr.query();\n    while (gr.next()) {\n        if (grCount == 0) {\n            //CSVのヘッダー部(ラベル)設定値の取得\n            variableLabel = gr.display_name.getLabel() + ',' + gr.asset_tag.getLabel();\n            //変数セット内1レコード目のデータを、資産テーブルから取得\n            variableValue = gr.display_name.getDisplayValue() + ',' + gr.asset_tag.getDisplayValue();\n        } else {\n            //変数セット内2レコード以降のデータを、資産テーブルから取得\n            variableValue = variableValue + \"\\n\" + gr.display_name.getDisplayValue() + ',' + gr.asset_tag.getDisplayValue();\n        }\n        grCount = grCount + 1;\n    }\n\n    var sa = new GlideSysAttachment();\n    var document = variableLabel + \"\\n\" + variableValue;\n\n    var ritmRec = new GlideRecord('sc_req_item');\n    ritmRec.get(ritmSysId);\n\n    sa.write(ritmRec, \"data1.csv\", \"text/csv\", document);\n\n})(current, previous);\n```",
+      "tags": [
+        "参考コード",
+        "ビジネスルール",
+        "複数行変数セット",
+        "MRVS",
+        "sc_req_item",
+        "RITM",
+        "alm_asset",
+        "GlideRecord",
+        "GlideSysAttachment",
+        "CSV",
+        "添付ファイル"
+      ],
+      "sourceCase": "なし(ユーザーが共有したテスト用コードの写真から書き起こし。変数名はテスト用の名前)",
+      "date": "2026-12-18",
+      "infoAsOf": "日付の記載なし(変数名から2024年10月頃のテスト用と推定)",
+      "officialCheck": "未(APIの使い方・改善点は公式ドキュメントとの照合が必要)"
     }
   ]
 }
