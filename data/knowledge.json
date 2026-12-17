@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "SN Check & Knowledgeのナレッジ(一般化した知識だけを入れる。お客様名・案件固有の要件/設計/コード・社内環境の情報は入れない。要件定義REQ-SNK-001の11番)。項目: id/title/category/body/tags/sourceCase(どの案件で得たか)/date(登録日)/infoAsOf(情報の時点)/officialCheck(最新の公式ドキュメントとの照合状況)。",
+  "description": "SN Check & Knowledgeのナレッジ(一般化した知識だけを入れる。お客様名・案件固有の要件/設計/コード・社内環境の情報は入れない。要件定義REQ-SNK-001の11番)。項目: id/title/category/body/tags/sourceCase(どの案件で得たか)/date(登録日)/infoAsOf(情報の時点)/officialCheck(最新の公式ドキュメントとの照合状況)。 keywords: 実装の注意ページ(機能⑦)のボタンで絞り込むためのキーワード(2026-12-18〜、付け方は③〜④で正式に決める)。",
   "updatedAt": "2026-12-18",
   "items": [
     {
@@ -259,6 +259,30 @@
       "date": "2026-12-18",
       "infoAsOf": "2026-12",
       "officialCheck": "未(公式ドキュメントでの裏付けは未発見)"
+    },
+    {
+      "id": "KN-014",
+      "title": "更新セットのプレビューでエラー(Preview Problems)が出たときの操作の意味(Compare with local/Show local record/Show local update/Accept remote update/Skip remote update)",
+      "category": "リリース・更新セット",
+      "body": "【OOTB判定】OOTB(更新セットのプレビュー機能の標準の操作)\n凡例: 📘=公式ドキュメント(検索結果の要約で確認。構想ルームから公式ページは直接開けない) / 🔍=コミュニティ投稿の要約 / ❓=Claudeの知識(未確認)\n\n■どんな場面か\n・📘 リリース(移送)で、別のインスタンスから取り込んだ更新セット(Retrieved Update Set)をコミットする前に「プレビュー」を行うと、移送先にある内容と比べて問題を見つける。問題をすべて解決しないとコミットできない。\n・📘 問題は、更新セットのレコードの関連リスト「Update Set Preview Problems」に一覧で出る。1件ずつ原因を確かめて、下の操作で対応する。\n・📘 よくある原因: 必要なアプリケーションが移送先に無い/更新セットに含まれていない、同じバッチ内の複数の更新セットが同じものを変更している(競合) など。\n\n■各操作の意味\n| 操作 | 意味 |\n|---|---|\n| Compare with local | 📘 移送先(ローカル)にある今の内容と、更新セットに入っている内容の違いを並べて比べる画面を開く。どちらを残すか決める前にまず見る。 |\n| Show local record | 📘 移送先(ローカル)にある、対象のレコードそのものを開く。 |\n| Show local update | 📘 移送先(ローカル)で、そのレコードに対して記録されている更新(ローカル側の更新の履歴)を開く。❓移送先で直接変更されたかどうかを確かめるのに使う。 |\n| Accept remote update | ❓ 取り込んだ更新セット(移送元=リモート)の内容を採用する。コミットすると、移送先の内容は更新セットの内容で上書きされる。 |\n| Skip remote update | ❓ 取り込んだ更新セットのその変更を使わない(移送先の内容をそのまま残す)。その1件はコミットしても反映されない。 |\n\n■対応の流れ(目安)\n1. Compare with local で違いを見る\n2. 必要なら Show local record / Show local update で、移送先の内容と変更の経緯を確かめる\n3. 移送元の内容を反映するなら Accept remote update、反映しないなら Skip remote update\n4. 🔍 Acceptした後に再プレビューしても同じ問題が出る場合は、先に保存(Update)してから再読み込み・再プレビューする、という回答がある\n5. すべての問題を処理したらコミットする\n\n■注意\n・Skipした変更は移送先に反映されないので、後で必要にならないか(手動での対応が必要か)を確かめる(チェック項目 REL-002 と関連)。\n・Acceptすると移送先で直接行った変更は上書きされる。Show local update で、移送先で独自に変えていないか先に確かめる。\n\n■参考\n・公式: https://www.servicenow.com/docs/r/application-development/system-update-sets/t_PreviewARemoteUpdateSet.html\n・公式(Paris): https://docs.servicenow.com/bundle/paris-application-development/page/build/system-update-sets/task/t_PreviewARemoteUpdateSet.html\n・コミュニティ: https://www.servicenow.com/community/itsm-forum/update-set-preview-problems/m-p/3148620",
+      "tags": [
+        "リリース",
+        "更新セット",
+        "Update Set",
+        "プレビュー",
+        "Preview Problems",
+        "Accept remote update",
+        "Skip remote update",
+        "Compare with local",
+        "移送"
+      ],
+      "keywords": [
+        "リリース"
+      ],
+      "sourceCase": "なし(ユーザー依頼による調査。公式ドキュメント・コミュニティ検索の要約から)",
+      "date": "2026-12-18",
+      "infoAsOf": "2026-12",
+      "officialCheck": "一部(📘は公式ドキュメントを検索結果の要約で確認。Accept/Skip remote updateは公式の記述を見つけられず未確認)"
     }
   ]
 }
