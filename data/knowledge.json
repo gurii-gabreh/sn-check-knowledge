@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "description": "SN Check & Knowledgeのナレッジ(一般化した知識だけを入れる。お客様名・案件固有の要件/設計/コード・社内環境の情報は入れない。要件定義REQ-SNK-001の11番)。項目: id/title/category/body/tags/sourceCase(どの案件で得たか)/date(登録日)/infoAsOf(情報の時点)/officialCheck(最新の公式ドキュメントとの照合状況)。",
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-18",
   "items": [
     {
       "id": "KN-001",
@@ -239,6 +239,26 @@
       "date": "2026-12-16",
       "infoAsOf": "2026-12(公式はZurich版のページ)",
       "officialCheck": "一部(公式ドキュメントは検索結果の要約で確認。ページ本文の直接確認は未)"
+    },
+    {
+      "id": "KN-013",
+      "title": "ワークフローの承認処理のNameは承認レコードの承認ステージに表示され、翻訳設定ができない(注意点)",
+      "category": "ワークフロー・承認",
+      "body": "【OOTB判定】未確定(ユーザーの実地確認あり。公式ドキュメントでの裏付けは見つかっていない)\n凡例: ✅=ユーザーが実際に確認した事実 / 🔍=コミュニティ投稿の要約(公式ではない) / ❓=Claudeの知識(未確認)\n\n■要点\n・✅ ワークフローの承認処理のName(名前)は、実際に動かしたときに、承認レコードの承認ステージにそのまま表示される。\n・✅ この部分は翻訳の設定ができない。\n  →利用者に見えても問題ない文言・言語で付けておく(多言語で使う場合は特に注意)。\n・チェック項目: 実装 IMP-005\n\n■関連する情報(🔍コミュニティより、要確認)\n・ステージの表示名は、ワークフローの「Stages」タブで、ワークフローステージのNameを変えられるという回答がある。ステージ欄の選択肢ラベルを変えても「Request Approved」ステージには効かなかった、という報告もある。\n・承認者の名前がステージに表示される件: Flow Designerではシステムプロパティ com.glide.hub.flow_engine.stage_display.show_approvers が無いと既定で承認者名が出る、という投稿がある。旧ワークフロー側にも「承認者を表示する」設定がある、という報告がある。\n・承認の状態(承認済み・却下など)の翻訳は、sysapproval_approverテーブルのstate欄の選択肢ラベルを翻訳する、という投稿がある。\n・ワークフローのステージ名の翻訳方法について、公式ドキュメントは見つからなかった(検索時点)。\n\n■参考\n・https://www.servicenow.com/community/itsm-forum/change-default-stage-label-quot-request-approved-quot/m-p/2424300\n・https://www.servicenow.com/community/developer-forum/flow-designer-approval-names-are-showing-even-its-not-supported/td-p/3443731/page/2\n・https://www.servicenow.com/community/developer-forum/translation-error-in-my-approvals-in-portal/td-p/2655536/page/2",
+      "tags": [
+        "ワークフロー",
+        "承認",
+        "承認ステージ",
+        "Approval",
+        "Stage",
+        "翻訳",
+        "sysapproval_approver",
+        "多言語"
+      ],
+      "sourceCase": "なし(ユーザーの実地確認+コミュニティ検索の要約)",
+      "date": "2026-12-18",
+      "infoAsOf": "2026-12",
+      "officialCheck": "未(公式ドキュメントでの裏付けは未発見)"
     }
   ]
 }
