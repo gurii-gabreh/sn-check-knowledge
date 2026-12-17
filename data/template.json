@@ -19,7 +19,13 @@
       "key": "requirements",
       "title": "要件定義",
       "prefix": "REQ",
-      "items": []
+      "items": [
+        {
+          "id": "REQ-001",
+          "text": "欄名やメッセージなどを英語で設定する場合、機械翻訳でよいか、指定の文言をもらうかを確認したか",
+          "added": "2026-12-18"
+        }
+      ]
     },
     {
       "key": "design",
