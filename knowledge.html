@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ナレッジ</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between">
+    <h1>ナレッジ</h1>
+    <button class="btn" type="button" id="kn-add">+ 追加</button>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <input type="search" id="kn-search" placeholder="キーワード(空白で区切ると全部を含むもの)" aria-label="キーワード検索">
+    <select id="kn-category" aria-label="分類"></select>
+  </div>
+  <div class="muted" id="kn-count" style="margin-bottom:6px"></div>
+  <div id="kn-list"><div class="muted">読み込み中…</div></div>
+</main>
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/knowledge.js"></script>
+</body>
+</html>

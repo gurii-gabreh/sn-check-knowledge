@@ -1,0 +1,76 @@
+// 仮版①(見るだけ版)の確認。使い方: リポジトリ直下で `node tests/smoke.js`
+// 簡易サーバー(python3 -m http.server)を立てて、PC幅とiPhone幅で4画面を確かめる。
+const { chromium, devices } = require('playwright');
+const { spawn } = require('child_process');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const PORT = 8765;
+const BASE = `http://127.0.0.1:${PORT}`;
+const results = [];
+function check(name, ok, detail) { results.push({ name, ok, detail }); }
+
+(async () => {
+  const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+  await new Promise(r => setTimeout(r, 800));
+  const browser = await chromium.launch();
+  try {
+    for (const [label, opts] of [['PC', { viewport: { width: 1280, height: 800 } }], ['iPhone', devices['iPhone 13']]]) {
+      const ctx = await browser.newContext(opts);
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+      const noHScroll = async () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+
+      // (1) 案件一覧
+      await page.goto(`${BASE}/index.html`);
+      await page.waitForSelector('#case-list');
+      check(`${label}: 案件一覧に0件の案内`, (await page.textContent('#case-list')).includes('案件はまだありません'));
+      check(`${label}: 案件一覧の横スクロールなし`, await noHScroll());
+
+      // (2) ナレッジ
+      await page.goto(`${BASE}/knowledge.html`);
+      await page.waitForSelector('.kn-item');
+      const total = await page.locator('.kn-item').count();
+      check(`${label}: ナレッジ19件`, total === 19, total);
+      await page.fill('#kn-search', 'MID アップグレード');
+      const hit = await page.locator('.kn-item').allTextContents();
+      check(`${label}: 「MID アップグレード」で絞り込み`, hit.length >= 1 && hit.every(t => /MID/i.test(t) && t.includes('アップグレード')) , hit.length);
+      check(`${label}: ナレッジの横スクロールなし`, await noHScroll());
+
+      // (3) 注意ページ
+      await page.goto(`${BASE}/cautions.html`);
+      await page.waitForSelector('.kw-btn');
+      check(`${label}: キーワード7つ`, (await page.locator('.kw-btn').count()) === 7);
+      await page.click('.kw-btn:has-text("翻訳")');
+      const items = (await page.locator('#caution-items').textContent()) || '';
+      const kns = (await page.locator('#caution-knowledge').textContent()) || '';
+      check(`${label}: 「翻訳」のチェック項目`, ['REQ-001', 'IMP-005', 'IMP-006'].every(x => items.includes(x)));
+      check(`${label}: 「翻訳」のナレッジ`, ['KN-009', 'KN-010', 'KN-013'].every(x => kns.includes(x)));
+      check(`${label}: 注意ページの横スクロールなし`, await noHScroll());
+
+      // (4) チェックシート(お試し表示)
+      await page.goto(`${BASE}/case.html?preview=1`);
+      await page.waitForSelector('.check-item input');
+      const boxes = await page.locator('.check-item input').count();
+      check(`${label}: 雛形の項目が全部出る`, boxes === 12, boxes);
+      await page.locator('.check-item input').first().check();
+      check(`${label}: チェックで「未保存」表示`, await page.locator('#unsaved-badge').isVisible());
+      check(`${label}: チェックシートの横スクロールなし`, await noHScroll());
+
+      check(`${label}: コンソールエラーなし`, errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  } catch (e) {
+    check('例外なく最後まで動く', false, e.message.split('\n')[0]);
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+  let ng = 0;
+  for (const r of results) { if (!r.ok) ng++; console.log(`${r.ok ? 'OK ' : 'NG '} ${r.name}${r.detail !== undefined && !r.ok ? ' (' + r.detail + ')' : ''}`); }
+  console.log(`--- ${results.length - ng}/${results.length} OK`);
+  process.exit(ng ? 1 : 0);
+})();
