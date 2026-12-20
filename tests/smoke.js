@@ -43,7 +43,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail }); }
       // (3) 注意ページ
       await page.goto(`${BASE}/cautions.html`);
       await page.waitForSelector('.kw-btn');
-      check(`${label}: キーワード7つ`, (await page.locator('.kw-btn').count()) === 7);
+      check(`${label}: キーワード8つ`, (await page.locator(".kw-btn").count()) === 8);
       await page.click('.kw-btn:has-text("翻訳")');
       const items = (await page.locator('#caution-items').textContent()) || '';
       const kns = (await page.locator('#caution-knowledge').textContent()) || '';
@@ -55,7 +55,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail }); }
       await page.goto(`${BASE}/case.html?preview=1`);
       await page.waitForSelector('.check-item input');
       const boxes = await page.locator('.check-item input').count();
-      check(`${label}: 雛形の項目が全部出る`, boxes === 12, boxes);
+      check(`${label}: 雛形の項目が全部出る`, boxes === 19, boxes);
       await page.locator('.check-item input').first().check();
       check(`${label}: チェックで「未保存」表示`, await page.locator('#unsaved-badge').isVisible());
       check(`${label}: チェックシートの横スクロールなし`, await noHScroll());
