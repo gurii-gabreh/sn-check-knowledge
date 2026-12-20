@@ -1,30 +1,39 @@
-// チェックシートの係(仮版①: ?preview=1 で雛形のお試し表示。保存は保存版で対応)
+// チェックシートの係: 表示・チェック・保存・保存履歴・関連ナレッジの呼び出し
+// ?preview=1 は雛形のお試し表示(保存しない)。?id=案件ID はGAS経由で最新を読む(Pagesの反映遅れ対策)
 var CaseLogic = {
-  // 進み具合を数える(チェック済み数/全項目数)
   progress: function (sections) {
     var total = 0, checked = 0;
     sections.forEach(function (s) { s.items.forEach(function (i) { total++; if (i.checked) checked++; }); });
     return { checked: checked, total: total };
+  },
+  checksOf: function (sections) {
+    var m = {};
+    sections.forEach(function (s) { s.items.forEach(function (i) { m[i.id] = !!i.checked; }); });
+    return m;
   }
 };
 (function () {
   Common.renderHeader('index.html');
   var params = new URLSearchParams(location.search);
   var id = params.get('id');
-  var preview = params.get('preview') === '1';
+  var preview = params.get('preview') === '1' || !id;
   var root = document.getElementById('sheet');
   var titleEl = document.getElementById('case-title');
   var badge = document.getElementById('unsaved-badge');
   var saveBtn = document.getElementById('save-btn');
-  var sections = [];
+  var sections = [], history = [], sha = null, links = {};
+
+  function setUnsaved(v) { badge.style.display = v ? 'inline-block' : 'none'; Common.setDirty(v); }
 
   function render() {
     root.innerHTML = sections.map(function (s, si) {
       var p = CaseLogic.progress([s]);
       return '<details class="section" open><summary><span>' + Common.esc(s.title) + '</span><span class="muted">' + p.checked + '/' + p.total + '</span></summary>' +
         (s.items.length ? s.items.map(function (it, ii) {
-          return '<label class="check-item"><input type="checkbox" data-s="' + si + '" data-i="' + ii + '"' + (it.checked ? ' checked' : '') + '>' +
-            '<span><span class="id">' + Common.esc(it.id) + '</span>' + Common.esc(it.text) + '</span></label>';
+          var rel = links[it.id] || [];
+          return '<div class="check-item" data-id="' + Common.esc(it.id) + '"><input type="checkbox" id="c-' + si + '-' + ii + '" data-s="' + si + '" data-i="' + ii + '"' + (it.checked ? ' checked' : '') + '>' +
+            '<label for="c-' + si + '-' + ii + '" style="flex:1"><span class="id">' + Common.esc(it.id) + '</span>' + Common.esc(it.text) + '</label>' +
+            (rel.length ? '<button type="button" class="btn rel-btn" data-id="' + Common.esc(it.id) + '" style="padding:2px 8px;font-size:12px;flex:none">📘 ' + rel.length + '</button>' : '') + '</div>';
         }).join('') : '<div class="check-item muted">項目はまだありません</div>') + '</details>';
     }).join('');
     var p = CaseLogic.progress(sections);
@@ -34,29 +43,56 @@ var CaseLogic = {
   root.addEventListener('change', function (e) {
     var t = e.target; if (!t.dataset || t.dataset.s === undefined) return;
     sections[t.dataset.s].items[t.dataset.i].checked = t.checked;
-    badge.style.display = 'inline-block';
-    Common.setDirty(true);
+    setUnsaved(true);
     render();
+  });
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.rel-btn'); if (!b) return;
+    e.preventDefault();
+    Common.showRelatedKnowledge(links[b.dataset.id] || [], b.dataset.id);
   });
 
   saveBtn.onclick = function () {
-    Api.save('saveCase', {}).then(function (r) { if (!r.ok) Common.toast(r.error); });
-  };
-  document.getElementById('history-btn').onclick = function () {
-    Common.toast(preview ? 'お試し表示には保存履歴がありません' : '保存履歴は「保存版」で表示されます');
+    if (preview) { Common.toast('お試し表示は保存されません。案件を作ると保存できます'); return; }
+    if (!Api.getPassphrase()) { Common.toast('先に⚙設定で合言葉を入れてください'); Common.openSettings(); return; }
+    saveBtn.disabled = true; saveBtn.textContent = '保存中…';
+    Api.save('saveCase', { caseId: id, sha: sha, checks: CaseLogic.checksOf(sections) }).then(function (r) {
+      saveBtn.disabled = false; saveBtn.textContent = '保存';
+      if (!r.ok) { Common.toast(r.message); return; }
+      sections = r.case.sections; history = r.case.history || []; sha = r.sha;
+      setUnsaved(false); render();
+      Common.toast('保存しました(' + r.savedAt + ')');
+    });
   };
 
+  document.getElementById('history-btn').onclick = function () {
+    var html = preview ? '<div class="muted">お試し表示には保存履歴がありません</div>' :
+      (history.length ? '<ul id="history-list" style="padding-left:18px;margin:0">' + history.map(function (h) {
+        return '<li>' + Common.esc(h.savedAt) + ' ／ ' + h.changed + '件変更</li>';
+      }).join('') + '</ul>' : '<div id="history-list" class="muted">まだ保存されていません</div>');
+    if (preview) html = '<div id="history-list">' + html + '</div>';
+    Common.modal('history-modal', '🕒 保存履歴', html, 'history-close');
+  };
+
+  var tplLoad = Api.loadJson('data/template.json').then(function (t) {
+    t.sections.forEach(function (s) { s.items.forEach(function (i) { links[i.id] = i.knowledge || []; }); });
+    return t;
+  });
   var load = preview
-    ? Api.loadJson('data/template.json').then(function (t) {
+    ? tplLoad.then(function (t) {
         titleEl.textContent = 'チェックシート(お試し表示・保存されません)';
         return t.sections.map(function (s) {
           return { title: s.title, items: s.items.map(function (i) { return { id: i.id, text: i.text, checked: false }; }) };
         });
       })
-    : Api.loadJson('data/cases/' + encodeURIComponent(id || '') + '.json').then(function (c) {
-        if (!c) throw new Error('案件が見つかりませんでした');
-        titleEl.textContent = c.name;
-        return c.sections;
+    : tplLoad.then(function () {
+        if (!Api.hasGasUrl()) throw new Error('保存先(GAS)のURLが設定されていないため、案件を開けません');
+        return Api.read('getCase', { caseId: id });
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.message);
+        titleEl.textContent = r.case.name;
+        history = r.case.history || []; sha = r.sha;
+        return r.case.sections;
       });
   load.then(function (s) { sections = s; render(); })
       .catch(function (e) { Common.showError(root, e.message); });

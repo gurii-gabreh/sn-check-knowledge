@@ -22,7 +22,7 @@ var Common = (function () {
     var bg = document.createElement('div');
     bg.className = 'modal-bg'; bg.id = 'settings-modal';
     bg.innerHTML = '<div class="modal" role="dialog" aria-label="設定"><h2 style="font-size:17px;margin-top:0">⚙ 設定</h2>' +
-      '<p class="muted">合言葉はこのブラウザだけに保存されます(リポジトリには置きません)。保存版で使います。</p>' +
+      '<p class="muted">合言葉はこのブラウザだけに保存されます(リポジトリには置きません)。保存するときに使います。</p>' +
       '<label>合言葉<br><input type="password" id="set-pass" autocomplete="off" style="width:100%"></label>' +
       '<div class="row" style="margin-top:12px;justify-content:flex-end">' +
       '<button class="btn" type="button" id="clear-pass">消す</button>' +
@@ -60,5 +60,44 @@ var Common = (function () {
     el.innerHTML = '<div class="notice ng">' + esc(msg) + ' <a href="javascript:location.reload()">再読み込み</a></div>';
   }
 
-  return { esc: esc, renderHeader: renderHeader, toast: toast, setDirty: setDirty, showError: showError };
+  // 本文の表示: ```で囲まれた部分はコードとして等幅で出す(それ以外は文字のまま)
+  function bodyHtml(body) {
+    return String(body || '').split(/```[a-zA-Z]*\n?/).map(function (part, i) {
+      return i % 2 ? '<pre><code>' + esc(part) + '</code></pre>' : esc(part);
+    }).join('');
+  }
+
+  function openSettings() { document.getElementById('open-settings').click(); }
+
+  // 小さな画面(モーダル)を開く。idで閉じるボタンなどを指定できる
+  function modal(id, title, innerHtml, closeId) {
+    var bg = document.getElementById(id);
+    if (!bg) { bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = id; document.body.appendChild(bg); }
+    bg.innerHTML = '<div class="modal" role="dialog" aria-label="' + esc(title) + '"><h2 style="font-size:17px;margin-top:0">' + esc(title) + '</h2>' +
+      innerHtml + '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="' + closeId + '">閉じる</button></div></div>';
+    bg.classList.add('open');
+    document.getElementById(closeId).onclick = function () { bg.classList.remove('open'); };
+    bg.onclick = function (e) { if (e.target === bg) bg.classList.remove('open'); };
+    return bg;
+  }
+
+  // 関連ナレッジを呼び出して見せる(新しいデータは作らず、knowledge.jsonから番号で探して表示)
+  var knCache = null;
+  function knowledgeItems() {
+    if (knCache) return Promise.resolve(knCache);
+    return Api.loadJson('data/knowledge.json').then(function (d) { knCache = (d && d.items) || []; return knCache; });
+  }
+  function showRelatedKnowledge(ids, title) {
+    return knowledgeItems().then(function (items) {
+      var hits = items.filter(function (i) { return ids.indexOf(i.id) >= 0; });
+      var html = hits.map(function (i) {
+        return '<details class="card"><summary><span class="muted">' + esc(i.id) + '</span> ' + esc(i.title) + '</summary>' +
+          '<div class="kn-body">' + bodyHtml(i.body) + '</div></details>';
+      }).join('') || '<div class="muted">関連ナレッジはありません</div>';
+      modal('rel-modal', '📘 関連ナレッジ' + (title ? '(' + title + ')' : ''), html, 'rel-close');
+    });
+  }
+
+  return { esc: esc, renderHeader: renderHeader, toast: toast, setDirty: setDirty, showError: showError,
+    openSettings: openSettings, modal: modal, bodyHtml: bodyHtml, showRelatedKnowledge: showRelatedKnowledge };
 })();
