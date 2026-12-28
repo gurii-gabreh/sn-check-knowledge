@@ -13,7 +13,7 @@
           "keywords": [
             "要件確認"
           ],
-          "checked": false
+          "checked": true
         },
         {
           "id": "PRJ-002",
@@ -207,5 +207,10 @@
       ]
     }
   ],
-  "history": []
+  "history": [
+    {
+      "savedAt": "2026/12/28 11:34",
+      "changed": 1
+    }
+  ]
 }
