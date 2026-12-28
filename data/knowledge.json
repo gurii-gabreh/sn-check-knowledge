@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "SN Check & Knowledgeのナレッジ(一般化した知識だけを入れる。お客様名・案件固有の要件/設計/コード・社内環境の情報は入れない。要件定義REQ-SNK-001の11番)。項目: id/title/category/body/tags/sourceCase(どの案件で得たか)/date(登録日)/infoAsOf(情報の時点)/officialCheck(最新の公式ドキュメントとの照合状況)。 keywords: 実装の注意ページ(機能⑦)のボタンで絞り込むためのキーワード(2026-12-18〜、付け方は③〜④で正式に決める)。",
+  "description": "Check Sheet & Knowledgeのナレッジ(一般化した知識だけを入れる。お客様名・案件固有の要件/設計/コード・社内環境の情報は入れない。要件定義REQ-SNK-001の11番)。項目: id/title/category/body/tags/sourceCase(どの案件で得たか)/date(登録日)/infoAsOf(情報の時点)/officialCheck(最新の公式ドキュメントとの照合状況)。 keywords: 実装の注意ページ(機能⑦)のボタンで絞り込むためのキーワード(2026-12-18〜、付け方は③〜④で正式に決める)。",
   "updatedAt": "2026-12-19",
   "items": [
     {

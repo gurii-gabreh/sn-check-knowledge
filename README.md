@@ -1,9 +1,11 @@
-# SN Check & Knowledge
+# Check Sheet & Knowledge
+
+(2026-12-28に「SN Check & Knowledge」から表示名を変更。リポジトリ名・公開URLは sn-check-knowledge のまま)
 
 本業のServiceNow開発で使う道具です(PC・iPhone両対応、永久無料)。
 
 - **チェックシート**: トップ(製品・仕様)→ ServiceNow → 実装チェックシート → 案件一覧 → 案件ごとのシート。工程(進め方・進捗/要件定義/設計/実装/テスト/リリース)の確認項目をチェックする。種類は `data/checksheets.json` で増やせる
-- **ナレッジ**: 一般化したServiceNowの知識・参考コードを検索する
+- **ナレッジ**: 一般化したServiceNowの知識・参考コードを検索する(`knowledge.html`)。上部の「ナレッジ ↗」はマネージャーアプリ(progress-tracker-dashboard)のナレッジ一覧を新しいタブで開き、そこに載せたリンク「ServiceNow ナレッジ」からこの画面に来る(2026-12-28、ナレッジを1か所で見るため)
 - **⚠ 注意**: キーワードのボタンで、実装時の注意(チェック項目とナレッジ)をまとめて見る
 
 ## 今の状態
