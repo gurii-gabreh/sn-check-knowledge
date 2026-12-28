@@ -1,9 +1,6 @@
 // 共通: ヘッダー・⚙設定(合言葉)・お知らせ・未保存のままページを離れるときの確認・文字の無害化
 var Common = (function () {
   var dirty = false;
-  // マネージャーアプリは公開時にdashboard.htmlがindex.htmlとして置かれる(progress-tracker-dashboardのdeploy-pages.yml)ため、
-  // ファイル名は付けずにフォルダのURL+#knowledgeにする(12/28、dashboard.html指定で404になった反省)。
-  var KNOWLEDGE_HUB_URL = 'https://gurii-gabreh.github.io/progress-tracker-dashboard/#knowledge';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -12,13 +9,11 @@ var Common = (function () {
   }
 
   function renderHeader(active, extraHtml) {
-    // 2026-12-28変更(PTD-177、ユーザー指示「ナレッジを押したら、マネージャアプリにあるナレッジに推移してほしい」):
-    // 上部の「ナレッジ」はマネージャーアプリのナレッジ一覧を新しいタブで開く。knowledge.html(検索・追加)は今のまま残し、
-    // マネージャーのナレッジ一覧(Knowledge-Dashboard)に載せたリンクから開く。
-    var links = [['index.html', 'チェックシート'], [KNOWLEDGE_HUB_URL, 'ナレッジ ↗', true], ['cautions.html', '⚠ 注意']];
+    // 2026-12-28: 上部「ナレッジ」を一度マネージャーアプリのナレッジ一覧へ向けたが、同日ユーザー指示
+    // 「やっぱり、ヘッダーのナレッジ押したときは…/knowledge.htmlを開くようにして」で元(このアプリのナレッジ画面)に戻した。
+    var links = [['index.html', 'チェックシート'], ['knowledge.html', 'ナレッジ'], ['cautions.html', '⚠ 注意']];
     var nav = links.map(function (l) {
-      return '<a href="' + l[0] + '"' + (l[2] ? ' target="_blank" rel="noopener"' : '') +
-        (l[0] === active ? ' class="active"' : '') + '>' + l[1] + '</a>';
+      return '<a href="' + l[0] + '"' + (l[0] === active ? ' class="active"' : '') + '>' + l[1] + '</a>';
     }).join('');
     var h = document.createElement('header');
     h.className = 'site';
