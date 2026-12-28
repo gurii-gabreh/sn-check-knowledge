@@ -1,7 +1,9 @@
 // 共通: ヘッダー・⚙設定(合言葉)・お知らせ・未保存のままページを離れるときの確認・文字の無害化
 var Common = (function () {
   var dirty = false;
-  var KNOWLEDGE_HUB_URL = 'https://gurii-gabreh.github.io/progress-tracker-dashboard/dashboard.html#knowledge';
+  // マネージャーアプリは公開時にdashboard.htmlがindex.htmlとして置かれる(progress-tracker-dashboardのdeploy-pages.yml)ため、
+  // ファイル名は付けずにフォルダのURL+#knowledgeにする(12/28、dashboard.html指定で404になった反省)。
+  var KNOWLEDGE_HUB_URL = 'https://gurii-gabreh.github.io/progress-tracker-dashboard/#knowledge';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
