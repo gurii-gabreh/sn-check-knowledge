@@ -3,23 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>チェックシート</title>
+<title>実装チェックシート</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
 <main>
+  <div class="crumb"><a href="index.html">チェックシート</a> › <a href="sheets.html?product=servicenow">ServiceNow</a> › <a href="cases.html?sheet=servicenow%2Fimpl">実装チェックシート</a></div>
   <div class="row" style="justify-content:space-between">
-    <h1 id="case-title">チェックシート</h1>
+    <h1 id="case-title">実装チェックシート</h1>
     <button class="btn" type="button" id="history-btn">🕒 保存履歴</button>
   </div>
   <div id="sheet"><div class="muted">読み込み中…</div></div>
 </main>
-<div class="savebar">
-  <span class="muted">進み具合 <span id="progress-text">-</span></span>
-  <span class="badge warn" id="unsaved-badge" style="display:none">未保存</span>
-  <button class="btn primary" type="button" id="save-btn">保存</button>
-</div>
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/common.js"></script>

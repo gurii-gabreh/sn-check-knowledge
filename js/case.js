@@ -13,7 +13,10 @@ var CaseLogic = {
   }
 };
 (function () {
-  Common.renderHeader('index.html');
+  Common.renderHeader('index.html',
+    '<div class="save-area"><span class="muted">進み具合 <span id="progress-text">-</span></span>' +
+    '<span class="badge warn" id="unsaved-badge" style="display:none">未保存</span>' +
+    '<button class="btn primary" type="button" id="save-btn">保存</button></div>');
   var params = new URLSearchParams(location.search);
   var id = params.get('id');
   var preview = params.get('preview') === '1' || !id;
@@ -80,7 +83,7 @@ var CaseLogic = {
   });
   var load = preview
     ? tplLoad.then(function (t) {
-        titleEl.textContent = 'チェックシート(お試し表示・保存されません)';
+        titleEl.textContent = '実装チェックシート(お試し表示・保存されません)';
         return t.sections.map(function (s) {
           return { title: s.title, items: s.items.map(function (i) { return { id: i.id, text: i.text, checked: false }; }) };
         });

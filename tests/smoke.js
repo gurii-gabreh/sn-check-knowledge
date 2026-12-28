@@ -24,10 +24,19 @@ function check(name, ok, detail) { results.push({ name, ok, detail }); }
 
       const noHScroll = async () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-      // (1) 案件一覧
+      // (0) トップ → ServiceNow → 実装チェックシート → 案件一覧(2段のボタン)
       await page.goto(`${BASE}/index.html`);
-      await page.waitForSelector('#case-list');
-      check(`${label}: 案件一覧に0件の案内`, (await page.textContent('#case-list')).includes('案件はまだありません'));
+      await page.waitForSelector('.product-btn');
+      const headerBg = await page.evaluate(() => getComputedStyle(document.querySelector('header.site')).backgroundColor);
+      check(`${label}: ヘッダーの色が白以外`, headerBg !== 'rgb(255, 255, 255)' && headerBg !== 'rgba(0, 0, 0, 0)', headerBg);
+      await page.click('.product-btn:has-text("ServiceNow")');
+      await page.waitForSelector('.sheet-btn');
+      check(`${label}: 「実装チェックシート」のボタン`, (await page.locator('.sheet-btn:has-text("実装チェックシート")').count()) === 1);
+      await page.click('.sheet-btn:has-text("実装チェックシート")');
+      // (1) 案件一覧
+      await page.waitForSelector('#case-list .card');
+      check(`${label}: 案件一覧が開く`, /cases\.html\?sheet=servicenow%2Fimpl|cases\.html\?sheet=servicenow\/impl/.test(page.url()), page.url());
+      check(`${label}: 案件一覧の見出しに実装チェックシート`, ((await page.textContent('h1')) || '').includes('実装チェックシート'));
       check(`${label}: 案件一覧の横スクロールなし`, await noHScroll());
 
       // (2) ナレッジ
@@ -58,6 +67,8 @@ function check(name, ok, detail) { results.push({ name, ok, detail }); }
       check(`${label}: 雛形の項目が全部出る`, boxes === 21, boxes);
       await page.locator('.check-item input').first().check();
       check(`${label}: チェックで「未保存」表示`, await page.locator('#unsaved-badge').isVisible());
+      check(`${label}: 保存ボタンがヘッダーの中`, (await page.locator('header.site #save-btn').count()) === 1);
+      check(`${label}: 保存ボタンが見える`, await page.locator('#save-btn').isVisible());
       check(`${label}: チェックシートの横スクロールなし`, await noHScroll());
 
       check(`${label}: コンソールエラーなし`, errors.length === 0, errors.join(' | '));

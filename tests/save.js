@@ -48,7 +48,7 @@ function makeCase() {
       page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
       // 1. 新規案件の作成 → シートへ移動
-      await page.goto(`${BASE}/index.html`);
+      await page.goto(`${BASE}/cases.html?sheet=servicenow%2Fimpl`);
       await page.click('#new-case');
       await page.fill('#new-case-name', '新しい案件');
       await page.click('#new-case-submit');

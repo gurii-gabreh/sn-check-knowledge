@@ -8,15 +8,15 @@ var Common = (function () {
     });
   }
 
-  function renderHeader(active) {
-    var links = [['index.html', '案件'], ['knowledge.html', 'ナレッジ'], ['cautions.html', '⚠ 注意']];
+  function renderHeader(active, extraHtml) {
+    var links = [['index.html', 'チェックシート'], ['knowledge.html', 'ナレッジ'], ['cautions.html', '⚠ 注意']];
     var nav = links.map(function (l) {
       return '<a href="' + l[0] + '"' + (l[0] === active ? ' class="active"' : '') + '>' + l[1] + '</a>';
     }).join('');
     var h = document.createElement('header');
     h.className = 'site';
     h.innerHTML = '<span class="brand">SN Check &amp; Knowledge</span><nav>' + nav +
-      '</nav><button type="button" id="open-settings" aria-label="設定">⚙ 設定</button>';
+      '</nav><button type="button" id="open-settings" aria-label="設定">⚙ 設定</button>' + (extraHtml || '');
     document.body.insertBefore(h, document.body.firstChild);
 
     var bg = document.createElement('div');
@@ -98,6 +98,15 @@ var Common = (function () {
     });
   }
 
-  return { esc: esc, renderHeader: renderHeader, toast: toast, setDirty: setDirty, showError: showError,
+  // チェックシートの一覧(製品→種類)を読む。種類のID(例 servicenow/impl)から名前を引けるようにする
+  function loadSheets() {
+    return Api.loadJson('data/checksheets.json').then(function (d) {
+      var products = (d && d.products) || [], byId = {};
+      products.forEach(function (p) { p.sheets.forEach(function (s) { byId[s.id] = { product: p, sheet: s }; }); });
+      return { products: products, byId: byId };
+    });
+  }
+
+  return { loadSheets: loadSheets, esc: esc, renderHeader: renderHeader, toast: toast, setDirty: setDirty, showError: showError,
     openSettings: openSettings, modal: modal, bodyHtml: bodyHtml, showRelatedKnowledge: showRelatedKnowledge };
 })();
