@@ -1,13 +1,24 @@
 {
-  "description": "チェックシートの一覧(製品・仕様 → チェックシートの種類の2段)。2026-12-28、ユーザー選択「製品→種類の2段」。種類を増やすときはここに足し、雛形ファイルを用意する(2つ目の種類を足すときはGASの案件作成も種類に対応させる)。",
-  "updatedAt": "2026-12-28",
+  "description": "チェックシートの一覧(製品・仕様 → チェックシートの種類の2段)。2026-12-28、ユーザー選択「製品→種類の2段」。種類を増やすときはここに足し、雛形ファイルを用意する(2026-12-29、2つ目の種類「設計書レビューチェックシート」を追加し、GASの案件作成も種類に対応させた。GASはこのファイルの一覧にある種類だけを受け付ける)。",
+  "updatedAt": "2026-12-29",
   "products": [
     {
       "key": "servicenow",
       "name": "ServiceNow",
       "description": "ServiceNowの開発で使うチェックシート",
       "sheets": [
-        { "id": "servicenow/impl", "name": "実装チェックシート", "description": "案件ごとに、進め方・要件定義・設計・実装・テスト・リリースの確認項目をチェックする", "template": "data/template.json" }
+        {
+          "id": "servicenow/impl",
+          "name": "実装チェックシート",
+          "description": "案件ごとに、進め方・要件定義・設計・実装・テスト・リリースの確認項目をチェックする",
+          "template": "data/template.json"
+        },
+        {
+          "id": "servicenow/doc-review",
+          "name": "設計書レビューチェックシート",
+          "description": "設計書などの資料をレビューするときの確認項目(資料全般・業務フロー・基本設計書・単体テスト仕様書)",
+          "template": "data/template-doc-review.json"
+        }
       ]
     }
   ]

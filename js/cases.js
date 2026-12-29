@@ -41,6 +41,12 @@
       Api.save('createCase', { name: name, sheet: sheetId }).then(function (r) {
         btn.disabled = false; btn.textContent = '作成';
         if (!r.ok) { Common.toast(r.message); if (r.error === 'passphrase') Common.openSettings(); return; }
+        // 2026-12-29(PTD-178): GASが種類に未対応(古いまま)だと、種類を無視して実装チェックシートで作られてしまう。
+        // 作られた種類を返さない/違う場合は移動せずに知らせる(GASの再デプロイ漏れに気づけるように)
+        if (sheetId !== DEFAULT_SHEET && r.sheet !== sheetId) {
+          Common.toast('保存先(GAS)が古いため、この種類の案件を正しく作れませんでした。GASを最新のコードで再デプロイしてください(作られた案件 ' + r.caseId + ' は実装チェックシートとして作られています)');
+          return;
+        }
         location.href = 'case.html?id=' + encodeURIComponent(r.caseId);
       });
     };

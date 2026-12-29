@@ -11,6 +11,12 @@ function seed(p, obj) { const t = JSON.stringify(obj, null, 2); store[p] = { tex
 seed('data/template.json', JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/template.json'), 'utf8')));
 const TPL_COUNT = JSON.parse(store['data/template.json'].text).sections.reduce((n, s) => n + s.items.length, 0);
 seed('data/cases/index.json', { cases: [] });
+// 2026-12-29追加(PTD-178): チェックシートの種類(checksheets.json)と2つ目の雛形
+seed('data/checksheets.json', JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/checksheets.json'), 'utf8')));
+const DOC_TPL_PATH = 'data/template-doc-review.json';
+const DOC_TPL_FILE = path.join(__dirname, '..', DOC_TPL_PATH);
+if (fs.existsSync(DOC_TPL_FILE)) seed(DOC_TPL_PATH, JSON.parse(fs.readFileSync(DOC_TPL_FILE, 'utf8')));
+const DOC_COUNT = store[DOC_TPL_PATH] ? JSON.parse(store[DOC_TPL_PATH].text).sections.reduce((n, s) => n + s.items.length, 0) : -1;
 seed('data/knowledge.json', { items: [{ id: 'KN-019', title: 'x', category: 'c', body: 'b', tags: [] }] });
 
 function blob(bytes) {
@@ -75,8 +81,18 @@ check('日本語・絵文字が化けない', store['data/cases/' + cid + '.json
 check('案件一覧に追加される', read('data/cases/index.json').cases.length === 1 && read('data/cases/index.json').cases[0].total === TPL_COUNT);
 
 r = post({ action: 'createCase', passphrase: P, payload: { name: '2件目' } });
+check('種類の指定なしは実装チェックシート扱い(既存互換)', read('data/cases/' + cid + '.json').sheet === 'servicenow/impl' && read('data/cases/index.json').cases.every(c => c.sheet === 'servicenow/impl'));
 check('同じ日の2件目は連番', r.caseId === 'C-20261220-02', r.caseId);
 
+// 2026-12-29追加(PTD-178): 種類を指定した案件作成
+r = post({ action: 'createCase', passphrase: P, payload: { name: '設計書レビュー', sheet: 'servicenow/doc-review' } });
+check('設計書レビューの案件を作成できる(作った種類を返す)', r.ok === true && r.sheet === 'servicenow/doc-review', JSON.stringify(r));
+check('設計書レビューの雛形(60項目)で作られる', r.ok === true && (() => { const c = read('data/cases/' + r.caseId + '.json'); return c.sheet === 'servicenow/doc-review' && DOC_COUNT === 60 && c.sections.flatMap(x => x.items).length === 60; })());
+check('一覧にも種類が記録される', r.ok === true && read('data/cases/index.json').cases[0].sheet === 'servicenow/doc-review' && read('data/cases/index.json').cases[0].total === 60);
+r = post({ action: 'createCase', passphrase: P, payload: { name: 'x', sheet: 'servicenow/nothing' } });
+check('一覧にない種類は拒否', r.ok === false && r.error === 'invalid', JSON.stringify(r));
+r = post({ action: 'createCase', passphrase: P, payload: { name: 'x', sheet: '../../etc' } });
+check('不正な形式の種類は拒否', r.ok === false && r.error === 'invalid', JSON.stringify(r));
 r = post({ action: 'getCase', payload: { caseId: cid } });
 check('合言葉なしで最新を読める(getCase)', r.ok === true && r.case && typeof r.sha === 'string', JSON.stringify(r).slice(0, 80));
 const sha1 = r.sha;

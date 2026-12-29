@@ -77,22 +77,37 @@ var CaseLogic = {
     Common.modal('history-modal', '🕒 保存履歴', html, 'history-close');
   };
 
-  var tplLoad = Api.loadJson('data/template.json').then(function (t) {
-    t.sections.forEach(function (s) { s.items.forEach(function (i) { links[i.id] = i.knowledge || []; }); });
-    return t;
-  });
+  // 2026-12-29(PTD-178): チェックシートの種類ごとに雛形を読む。お試し表示は ?sheet=、案件は案件ファイルの sheet(無ければ実装チェックシート)
+  var DEFAULT_SHEET = 'servicenow/impl';
+  var sheetsLoad = Common.loadSheets();
+  function templateOf(sheetId) {
+    return sheetsLoad.then(function (d) {
+      var info = d.byId[sheetId || DEFAULT_SHEET];
+      if (!info) throw new Error('チェックシートの種類が見つかりません: ' + sheetId);
+      var crumb = document.querySelector('.crumb');
+      if (crumb) crumb.innerHTML = '<a href="index.html">チェックシート</a> › <a href="sheets.html?product=' + encodeURIComponent(info.product.key) + '">' +
+        Common.esc(info.product.name) + '</a> › <a href="cases.html?sheet=' + encodeURIComponent(info.sheet.id) + '">' + Common.esc(info.sheet.name) + '</a>';
+      return Api.loadJson(info.sheet.template).then(function (t) {
+        t.sections.forEach(function (s) { s.items.forEach(function (i) { links[i.id] = i.knowledge || []; }); });
+        return { tpl: t, info: info };
+      });
+    });
+  }
   var load = preview
-    ? tplLoad.then(function (t) {
-        titleEl.textContent = '実装チェックシート(お試し表示・保存されません)';
+    ? templateOf(params.get('sheet')).then(function (x) {
+        var t = x.tpl;
+        titleEl.textContent = x.info.sheet.name + '(お試し表示・保存されません)';
         return t.sections.map(function (s) {
           return { title: s.title, items: s.items.map(function (i) { return { id: i.id, text: i.text, checked: false }; }) };
         });
       })
-    : tplLoad.then(function () {
+    : Promise.resolve().then(function () {
         if (!Api.hasGasUrl()) throw new Error('保存先(GAS)のURLが設定されていないため、案件を開けません');
         return Api.read('getCase', { caseId: id });
       }).then(function (r) {
         if (!r.ok) throw new Error(r.message);
+        return templateOf(r.case.sheet).then(function () { return r; });
+      }).then(function (r) {
         titleEl.textContent = r.case.name;
         history = r.case.history || []; sha = r.sha;
         return r.case.sections;

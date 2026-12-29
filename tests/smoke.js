@@ -32,6 +32,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail }); }
       await page.click('.product-btn:has-text("ServiceNow")');
       await page.waitForSelector('.sheet-btn');
       check(`${label}: 「実装チェックシート」のボタン`, (await page.locator('.sheet-btn:has-text("実装チェックシート")').count()) === 1);
+      check(`${label}: 「設計書レビューチェックシート」のボタン`, (await page.locator('.sheet-btn:has-text("設計書レビューチェックシート")').count()) === 1);
       await page.click('.sheet-btn:has-text("実装チェックシート")');
       // (1) 案件一覧
       await page.waitForSelector('#case-list .card');
@@ -43,7 +44,7 @@ function check(name, ok, detail) { results.push({ name, ok, detail }); }
       await page.goto(`${BASE}/knowledge.html`);
       await page.waitForSelector('.kn-item');
       const total = await page.locator('.kn-item').count();
-      check(`${label}: ナレッジ19件`, total === 19, total);
+      check(`${label}: ナレッジ22件`, total === 22, total);
       await page.fill('#kn-search', 'MID アップグレード');
       const hit = await page.locator('.kn-item').allTextContents();
       check(`${label}: 「MID アップグレード」で絞り込み`, hit.length >= 1 && hit.every(t => /MID/i.test(t) && t.includes('アップグレード')) , hit.length);
@@ -70,6 +71,19 @@ function check(name, ok, detail) { results.push({ name, ok, detail }); }
       check(`${label}: 保存ボタンがヘッダーの中`, (await page.locator('header.site #save-btn').count()) === 1);
       check(`${label}: 保存ボタンが見える`, await page.locator('#save-btn').isVisible());
       check(`${label}: チェックシートの横スクロールなし`, await noHScroll());
+
+      // (5) 設計書レビューチェックシート(お試し表示)  2026-12-29追加(PTD-178)
+      await page.goto(`${BASE}/case.html?preview=1&sheet=servicenow%2Fdoc-review`);
+      await page.waitForSelector('.check-item input');
+      check(`${label}: 設計書レビューは60項目`, (await page.locator('.check-item input').count()) === 60);
+      check(`${label}: 設計書レビューの見出し`, ((await page.textContent('#case-title')) || '').includes('設計書レビューチェックシート'));
+      check(`${label}: 道しるべが設計書レビュー`, ((await page.textContent('.crumb')) || '').includes('設計書レビューチェックシート') && ((await page.getAttribute('.crumb a:last-child', 'href')) || '').includes('doc-review'));
+      check(`${label}: 区分が4つ`, (await page.locator('details.section').count()) === 4);
+      await page.click('.check-item[data-id="DOC-009"] .rel-btn');
+      await page.waitForSelector('#rel-modal');
+      const rel = (await page.textContent('#rel-modal')) || '';
+      check(`${label}: DOC-009の📘で文章記載例のナレッジ3件`, ['KN-020', 'KN-021', 'KN-022'].every(x => rel.includes(x)), rel.slice(0, 80));
+      check(`${label}: 設計書レビューの横スクロールなし`, await noHScroll());
 
       check(`${label}: コンソールエラーなし`, errors.length === 0, errors.join(' | '));
       await ctx.close();

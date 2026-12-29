@@ -33,11 +33,19 @@ var KnowledgeLogic = {
     }).join('') || '<div class="card muted">見つかりませんでした</div>';
   }
 
-  Promise.all([Api.loadJson('data/knowledge.json'), Api.loadJson('data/template.json')]).then(function (r) {
+  // 2026-12-29(PTD-178): 関係するチェック項目は、全種類のチェックシートの雛形から集める
+  var tplsLoad = Common.loadSheets().then(function (d) {
+    var paths = [];
+    d.products.forEach(function (p) { p.sheets.forEach(function (s) { if (paths.indexOf(s.template) < 0) paths.push(s.template); }); });
+    return Promise.all(paths.map(function (pth) { return Api.loadJson(pth); }));
+  });
+  Promise.all([Api.loadJson('data/knowledge.json'), tplsLoad]).then(function (r) {
     items = (r[0] && r[0].items) || [];
-    (r[1] ? r[1].sections : []).forEach(function (s) {
-      s.items.forEach(function (it) {
-        (it.knowledge || []).forEach(function (k) { (backLinks[k] = backLinks[k] || []).push(it.id); });
+    r[1].forEach(function (t) {
+      (t ? t.sections : []).forEach(function (s) {
+        s.items.forEach(function (it) {
+          (it.knowledge || []).forEach(function (k) { (backLinks[k] = backLinks[k] || []).push(it.id); });
+        });
       });
     });
     var cats = items.map(function (i) { return i.category; }).filter(function (c, idx, a) { return c && a.indexOf(c) === idx; });

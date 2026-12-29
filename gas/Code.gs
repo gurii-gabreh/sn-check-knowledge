@@ -61,7 +61,12 @@ function getCase_(p) {
 function createCase_(p) {
   var name = String(p.name || '').trim();
   if (!name || name.length > 100) throw fail_('invalid');
-  var tpl = ghGet_('data/template.json');
+  // 2026-12-29(PTD-178): チェックシートの種類ごとに雛形を選ぶ。種類は data/checksheets.json の一覧にあるものだけ受け付ける
+  var sheetId = p.sheet == null || p.sheet === '' ? DEFAULT_SHEET : String(p.sheet);
+  if (!/^[a-z0-9-]+\/[a-z0-9-]+$/.test(sheetId)) throw fail_('invalid');
+  var tplPath = templatePathOf_(sheetId);
+  var tpl = ghGet_(tplPath);
+  if (!tpl) throw fail_('invalid');
   var idx = ghGet_('data/cases/index.json') || { json: { cases: [] }, sha: null };
   var day = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd');
   var n = 1;
@@ -76,13 +81,26 @@ function createCase_(p) {
       return { id: i.id, text: i.text, keywords: i.keywords || [], checked: false };
     }) };
   });
-  var c = { id: id, name: name, createdAt: now, sections: sections, history: [] };
+  var c = { id: id, name: name, sheet: sheetId, createdAt: now, sections: sections, history: [] };
   ghPut_(casePath_(id), c, null, '案件を作成: ' + id);
   var pr = progress_(sections);
-  idx.json.cases.unshift({ id: id, name: name, createdAt: now, lastSavedAt: '', checked: pr.checked, total: pr.total });
+  idx.json.cases.unshift({ id: id, name: name, sheet: sheetId, createdAt: now, lastSavedAt: '', checked: pr.checked, total: pr.total });
   idx.json.updatedAt = now;
   ghPut_('data/cases/index.json', idx.json, idx.sha, '案件一覧に追加: ' + id);
-  return { ok: true, caseId: id };
+  return { ok: true, caseId: id, sheet: sheetId };
+}
+
+var DEFAULT_SHEET = 'servicenow/impl'; // 種類の指定がない案件(12/28以前に作った案件を含む)は実装チェックシート
+
+/** data/checksheets.json から種類IDに対応する雛形のパスを探す。見つからない・不正なパスなら invalid */
+function templatePathOf_(sheetId) {
+  var list = ghGet_('data/checksheets.json');
+  var found = null;
+  ((list && list.json.products) || []).forEach(function (pr) {
+    (pr.sheets || []).forEach(function (s) { if (s.id === sheetId) found = s.template; });
+  });
+  if (!found || !/^data\/[a-z0-9-]+\.json$/.test(found)) throw fail_('invalid');
+  return found;
 }
 
 function saveCase_(p) {

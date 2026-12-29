@@ -36,7 +36,7 @@ function makeCase() {
         if (req.action === 'getCase') body = { ok: true, case: makeCase(), sha: 's1' };
         else if (mode === 'conflict') body = { ok: false, error: 'conflict' };
         else if (mode === 'passphrase') body = { ok: false, error: 'passphrase' };
-        else if (req.action === 'createCase') body = { ok: true, caseId: 'C-20261220-01' };
+        else if (req.action === 'createCase') body = mode === 'oldgas' ? { ok: true, caseId: 'C-20261220-09' } : { ok: true, caseId: 'C-20261220-01', sheet: req.payload.sheet };
         else if (req.action === 'saveCase') { const c = makeCase(); c.history = [{ savedAt: '2026/12/20 10:00', changed: 1 }]; body = { ok: true, savedAt: '2026/12/20 10:00', case: c, sha: 's2' }; }
         else if (req.action === 'addKnowledge') body = { ok: true, id: 'KN-020' };
         await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
@@ -56,6 +56,17 @@ function makeCase() {
       const c1 = sent.find(s => s.action === 'createCase');
       check(`${label}: 新規案件の依頼が送られる`, !!c1 && c1.payload.name === '新しい案件' && c1.passphrase === 'pw', JSON.stringify(c1));
       check(`${label}: 作成後にシートへ移動`, /case\.html\?id=C-20261220-01/.test(page.url()), page.url());
+
+      // 1b. 2026-12-29(PTD-178): GASが古い(種類に未対応)まま設計書レビューの案件を作ったら、警告して移動しない
+      mode = 'oldgas';
+      await page.goto(`${BASE}/cases.html?sheet=servicenow%2Fdoc-review`);
+      await page.click('#new-case');
+      await page.fill('#new-case-name', 'レビュー案件');
+      await page.click('#new-case-submit');
+      await page.waitForTimeout(800);
+      check(`${label}: 古いGASなら警告`, ((await page.textContent('#toast')) || '').includes('GAS'), await page.textContent('#toast'));
+      check(`${label}: 古いGASなら案件へ移動しない`, !/case\.html\?id=/.test(page.url()), page.url());
+      mode = 'ok';
 
       // 2. シートを開く(GAS経由で最新を読む)→ チェック → 保存
       await page.goto(`${BASE}/case.html?id=C-20261220-01`);
